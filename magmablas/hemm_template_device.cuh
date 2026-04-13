@@ -72,13 +72,13 @@ void hemm_template_device_ll(
         for (int n = 0; n < BLK_M; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         
         #pragma unroll
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -110,7 +110,7 @@ void hemm_template_device_ll(
         for (int n = 0; n < BLK_M; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);    
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         __syncthreads();
         
         // read B block
@@ -118,7 +118,7 @@ void hemm_template_device_ll(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         // mirror A block - copy lower to upper
         #pragma unroll
@@ -174,7 +174,7 @@ void hemm_template_device_ll(
         for (int n = 0; n < BLK_M; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM){
-                tmp = fetch(A, m, n, boundA); 
+                tmp = offs_dA[min(n * LDA + m, boundA)];
                 sA[m+tx][n+ty] = OP<T, CONJA>( tmp );
             }
         
@@ -182,7 +182,7 @@ void hemm_template_device_ll(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -213,7 +213,7 @@ void hemm_template_device_ll(
     for (int n = 0; n < BLK_M; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_M; m += DIM){
-            tmp = fetch(A, m, n, boundA);
+            tmp = offs_dA[min(n * LDA + m, boundA)];
             sA[m+tx][n+ty] = OP<T, CONJA>( tmp );
         }
     
@@ -221,7 +221,7 @@ void hemm_template_device_ll(
     for (int n = 0; n < BLK_N; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_M; m += DIM)
-            sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+            sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
     __syncthreads();
     // Multiply
@@ -305,7 +305,7 @@ void hemm_template_device_lu(
         for (int n = 0; n < BLK_M; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM){
-                tmp = fetch(A, m, n, boundA); 
+                tmp = offs_dA[min(n * LDA + m, boundA)];
                 sA[m+tx][n+ty] = OP<T, CONJA>( tmp );
             }
         
@@ -313,7 +313,7 @@ void hemm_template_device_lu(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -345,7 +345,7 @@ void hemm_template_device_lu(
         for (int n = 0; n < BLK_M; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         __syncthreads();
         
         // read B block
@@ -353,7 +353,7 @@ void hemm_template_device_lu(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         // mirror A block - copy upper to lower
         #pragma unroll
@@ -409,13 +409,13 @@ void hemm_template_device_lu(
         for (int n = 0; n < BLK_M; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         
         #pragma unroll
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
 
         offs_dA += BLK_M*LDA;
         boundA  -= BLK_M*LDA;
@@ -445,13 +445,13 @@ void hemm_template_device_lu(
     for (int n = 0; n < BLK_M; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_M; m += DIM)
-            sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+            sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
     
     #pragma unroll
     for (int n = 0; n < BLK_N; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_M; m += DIM)
-            sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+            sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
     __syncthreads();
     // Multiply
@@ -533,7 +533,7 @@ void hemm_template_device_rl(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM){
-                tmp = fetch(A, m, n, boundA); 
+                tmp = offs_dA[min(n * LDA + m, boundA)]; 
                 sA[m+tx][n+ty] = OP<T, CONJA>( tmp );
             }
         
@@ -541,7 +541,7 @@ void hemm_template_device_rl(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -573,7 +573,7 @@ void hemm_template_device_rl(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM)
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         __syncthreads();
         
         // read B block
@@ -581,7 +581,7 @@ void hemm_template_device_rl(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         // mirror A block - copy lower to upper
         #pragma unroll
@@ -637,14 +637,14 @@ void hemm_template_device_rl(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM){ 
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
             }
         
         #pragma unroll
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -675,14 +675,14 @@ void hemm_template_device_rl(
     for (int n = 0; n < BLK_N; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_N; m += DIM){
-            sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+            sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         }
     
     #pragma unroll
     for (int n = 0; n < BLK_N; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_M; m += DIM)
-            sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+            sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
     __syncthreads();
     // Multiply
@@ -764,14 +764,14 @@ void hemm_template_device_ru(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM){ 
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
             }
         
         #pragma unroll
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -803,7 +803,7 @@ void hemm_template_device_ru(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM)
-                sA[n+ty][m+tx] = fetch(A, m, n, boundA);
+                sA[n+ty][m+tx] = offs_dA[min(n * LDA + m, boundA)];
         __syncthreads();
         
         // read B block
@@ -811,7 +811,7 @@ void hemm_template_device_ru(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         // mirror A block - copy upper to lower
         #pragma unroll
@@ -867,7 +867,7 @@ void hemm_template_device_ru(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM){
-                tmp = fetch(A, m, n, boundA); 
+                tmp = offs_dA[min(n * LDA + m, boundA)]; 
                 sA[m+tx][n+ty] = OP<T, CONJA>( tmp );
             }
         
@@ -875,7 +875,7 @@ void hemm_template_device_ru(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_M; m += DIM)
-                sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+                sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
         __syncthreads();
 
@@ -906,7 +906,7 @@ void hemm_template_device_ru(
         for (int n = 0; n < BLK_N; n += DIM)
             #pragma unroll
             for (int m = 0; m < BLK_N; m += DIM){
-                tmp = fetch(A, m, n, boundA); 
+                tmp = offs_dA[min(n * LDA + m, boundA)]; 
                 sA[m+tx][n+ty] = OP<T, CONJA>( tmp );
             }
 
@@ -914,7 +914,7 @@ void hemm_template_device_ru(
     for (int n = 0; n < BLK_N; n += DIM)
         #pragma unroll
         for (int m = 0; m < BLK_M; m += DIM)
-            sB[n+ty][m+tx] = fetch(B, m, n, boundB);
+            sB[n+ty][m+tx] = offs_dB[min(n * LDB + m, boundB)];
     
     __syncthreads();
     // Multiply
